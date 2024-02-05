@@ -554,7 +554,9 @@ class RotateTool(Tool):
         """
 
         self._iterations += iterations
-        self._progress_message.setProgress(min(100 * (self._iterations / self._total_iterations), 100))
+        if self._progress_message:
+            # it seems like occasionally this operation may take long enough that the message expires
+            self._progress_message.setProgress(min(100 * (self._iterations / self._total_iterations), 100))
 
     def _layFlatFinished(self, job):
         """Called when the LayFlatJob is done running all of its LayFlatOperations
