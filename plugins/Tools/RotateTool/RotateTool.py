@@ -283,45 +283,6 @@ class RotateTool(Tool):
                 self._rotating = True
                 self.operationStarted.emit(self)
 
-            handle_position = self._handle.getWorldPosition()
-
-            drag_start = (self.getDragStart() - handle_position).normalized()
-            drag_position = self.getDragPosition(event.x, event.y)
-            if not drag_position:
-                return False
-            drag_end = (drag_position - handle_position).normalized()
-
-            try:
-                angle = math.acos(drag_start.dot(drag_end))
-            except ValueError:
-                angle = 0
-
-            if self._snap_rotation:
-                angle = int(angle / self._snap_angle) * self._snap_angle
-                if angle == 0:
-                    return False
-
-            rotation = Quaternion()
-            if self.getLockedAxis() == ToolHandle.XAxis:
-                direction = 1 if Vector.Unit_X.dot(drag_start.cross(drag_end)) > 0 else -1
-                rotation = Quaternion.fromAngleAxis(direction * angle, Vector.Unit_X)
-                self._X_angle = (float(self._X_angle) + direction * math.degrees( angle )) % 360
-                for node in Selection.getAllSelectedObjects():
-                    node._rotationX = self._X_angle
-            elif self.getLockedAxis() == ToolHandle.YAxis:
-                direction = 1 if Vector.Unit_Y.dot(drag_start.cross(drag_end)) > 0 else -1
-                rotation = Quaternion.fromAngleAxis(direction * angle, Vector.Unit_Y)
-                self._Y_angle = (float(self._Y_angle) + direction * math.degrees( angle )) % 360
-                for node in Selection.getAllSelectedObjects():
-                    node._rotationY = self._Y_angle
-            elif self.getLockedAxis() == ToolHandle.ZAxis:
-                direction = 1 if Vector.Unit_Z.dot(drag_start.cross(drag_end)) > 0 else -1
-                rotation = Quaternion.fromAngleAxis(direction * angle, Vector.Unit_Z)
-                self._Z_angle = (float(self._Z_angle) + direction * math.degrees( angle )) % 360
-                for node in Selection.getAllSelectedObjects():
-                    node._rotationZ = self._Z_angle
-            else:
-                direction = -1
 
             # Rate-limit the angle change notification
             # This is done to prevent the UI from being flooded with property change notifications,
@@ -329,6 +290,47 @@ class RotateTool(Tool):
             new_time = time.monotonic()
             if not self._angle_update_time or new_time - self._angle_update_time > 0.1:
                 self._angle_update_time = new_time
+
+                handle_position = self._handle.getWorldPosition()
+
+                drag_start = (self.getDragStart() - handle_position).normalized()
+                drag_position = self.getDragPosition(event.x, event.y)
+                if not drag_position:
+                    return False
+                drag_end = (drag_position - handle_position).normalized()
+
+                try:
+                    angle = math.acos(drag_start.dot(drag_end))
+                except ValueError:
+                    angle = 0
+
+                if self._snap_rotation:
+                    angle = int(angle / self._snap_angle) * self._snap_angle
+                    if angle == 0:
+                        return False
+
+                rotation = Quaternion()
+                if self.getLockedAxis() == ToolHandle.XAxis:
+                    direction = 1 if Vector.Unit_X.dot(drag_start.cross(drag_end)) > 0 else -1
+                    rotation = Quaternion.fromAngleAxis(direction * angle, Vector.Unit_X)
+                    self._X_angle = (float(self._X_angle) + direction * math.degrees( angle )) % 360
+                    for node in Selection.getAllSelectedObjects():
+                        node._rotationX = self._X_angle
+                elif self.getLockedAxis() == ToolHandle.YAxis:
+                    direction = 1 if Vector.Unit_Y.dot(drag_start.cross(drag_end)) > 0 else -1
+                    rotation = Quaternion.fromAngleAxis(direction * angle, Vector.Unit_Y)
+                    self._Y_angle = (float(self._Y_angle) + direction * math.degrees( angle )) % 360
+                    for node in Selection.getAllSelectedObjects():
+                        node._rotationY = self._Y_angle
+                elif self.getLockedAxis() == ToolHandle.ZAxis:
+                    direction = 1 if Vector.Unit_Z.dot(drag_start.cross(drag_end)) > 0 else -1
+                    rotation = Quaternion.fromAngleAxis(direction * angle, Vector.Unit_Z)
+                    self._Z_angle = (float(self._Z_angle) + direction * math.degrees( angle )) % 360
+                    for node in Selection.getAllSelectedObjects():
+                        node._rotationZ = self._Z_angle
+                else:
+                    direction = -1
+
                 self._angle += direction * angle
                 self.propertyChanged.emit()
 
@@ -343,6 +345,7 @@ class RotateTool(Tool):
                         RotateOperation(node, rotation, rotate_around_point=position).push()
 
                 self.setDragStart(event.x, event.y)
+
             return True
 
         if event.type == Event.MouseReleaseEvent:
