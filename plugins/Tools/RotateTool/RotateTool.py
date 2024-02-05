@@ -85,12 +85,12 @@ class RotateTool(Tool):
     #
     #   \param X type(float)
     def setX(self, X):
-        if float(X) != self._X_angle:
-            self._angle = ((float(X) % 360) - (self._X_angle % 360)) % 360
+        X = float(X) % 360
+        if X != self._X_angle:
+            self._angle = (X - self._X_angle) % 360
 
-            self._X_angle = float(X)
+            self._X_angle = X
 
-            #rotation = Quaternion.fromAngleAxis( math.radians( self._angle ), Vector.Unit_X)
             rotation = Quaternion()
             rotation.setByAngleAxis( math.radians( self._angle ), Vector.Unit_X)
 
@@ -131,12 +131,12 @@ class RotateTool(Tool):
     #
     #   \param Y type(float)
     def setY(self, Y):
-        if float(Y) != self._Y_angle:
-            self._angle = ((float(Y) % 360) - (self._Y_angle % 360)) % 360
+        Y = float(Y) % 360
+        if Y != self._Y_angle:
+            self._angle = (Y - self._Y_angle) % 360
 
-            self._Y_angle = float(Y)
+            self._Y_angle = Y
 
-            #rotation = Quaternion.fromAngleAxis(math.radians( self._angle ), Vector.Unit_Y)
             rotation = Quaternion()
             rotation.setByAngleAxis( math.radians( self._angle ), Vector.Unit_Y)
 
@@ -178,12 +178,12 @@ class RotateTool(Tool):
     #
     #   \param Z type(float)
     def setZ(self, Z):
-        if float(Z) != self._Z_angle:
-            self._angle = ((float(Z) % 360) - (self._Z_angle % 360)) % 360
+        Z = float(Z) % 360
+        if Z != self._Z_angle:
+            self._angle = (Z - self._Z_angle) % 360
 
-            self._Z_angle = float(Z)
+            self._Z_angle = Z
 
-            #rotation = Quaternion.fromAngleAxis(math.radians( self._angle ), Vector.Unit_Z)
             rotation = Quaternion()
             rotation.setByAngleAxis( math.radians( self._angle ), Vector.Unit_Z)
 
@@ -305,19 +305,19 @@ class RotateTool(Tool):
             if self.getLockedAxis() == ToolHandle.XAxis:
                 direction = 1 if Vector.Unit_X.dot(drag_start.cross(drag_end)) > 0 else -1
                 rotation = Quaternion.fromAngleAxis(direction * angle, Vector.Unit_X)
-                self._X_angle = float(self._X_angle) + direction * math.degrees( angle )
+                self._X_angle = (float(self._X_angle) + direction * math.degrees( angle )) % 360
                 for node in Selection.getAllSelectedObjects():
                     node._rotationX = self._X_angle
             elif self.getLockedAxis() == ToolHandle.YAxis:
                 direction = 1 if Vector.Unit_Y.dot(drag_start.cross(drag_end)) > 0 else -1
                 rotation = Quaternion.fromAngleAxis(direction * angle, Vector.Unit_Y)
-                self._Y_angle = float(self._Y_angle) + direction * math.degrees( angle )
+                self._Y_angle = (float(self._Y_angle) + direction * math.degrees( angle )) % 360
                 for node in Selection.getAllSelectedObjects():
                     node._rotationY = self._Y_angle
             elif self.getLockedAxis() == ToolHandle.ZAxis:
                 direction = 1 if Vector.Unit_Z.dot(drag_start.cross(drag_end)) > 0 else -1
                 rotation = Quaternion.fromAngleAxis(direction * angle, Vector.Unit_Z)
-                self._Z_angle = float(self._Z_angle) + direction * math.degrees( angle )
+                self._Z_angle = (float(self._Z_angle) + direction * math.degrees( angle )) % 360
                 for node in Selection.getAllSelectedObjects():
                     node._rotationZ = self._Z_angle
             else:
