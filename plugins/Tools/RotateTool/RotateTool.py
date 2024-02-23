@@ -75,7 +75,7 @@ class RotateTool(Tool):
     #
     #   \return type(float)
     def getX(self):
-        if Selection.getCount() > 1:
+        if Selection.getCount() != 1:
             self._X_angle = 0.0
             return self._X_angle
         self._X_angle = Selection.getAllSelectedObjects()[0]._rotationX
@@ -120,7 +120,7 @@ class RotateTool(Tool):
     #
     #   \return type(float)
     def getY(self):
-        if Selection.getCount() > 1:
+        if Selection.getCount() != 1:
             self._Y_angle = 0.0
             return self._Y_angle
         self._Y_angle = Selection.getAllSelectedObjects()[0]._rotationY
@@ -168,7 +168,7 @@ class RotateTool(Tool):
     #
     #   \return type(float)
     def getZ(self):
-        if Selection.getCount() > 1:
+        if Selection.getCount() != 1:
             self._Z_angle = 0.0
             return self._Z_angle
         self._Z_angle = Selection.getAllSelectedObjects()[0]._rotationZ
