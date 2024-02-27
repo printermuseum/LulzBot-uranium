@@ -353,15 +353,28 @@ class ContainerRegistry(ContainerRegistryInterface):
     def _createDatabaseFile(self, db_path: str) -> db.Connection:
         connection = db.Connection(db_path)
         cursor = connection.cursor()
-        cursor.executescript("""
-            CREATE TABLE containers(
-                id text,
-                name text,
-                last_modified integer,
-                container_type text
-            );
-            CREATE UNIQUE INDEX idx_containers_id on containers (id);
-        """)
+        try:
+            cursor.executescript("""
+                CREATE TABLE containers(
+                    id text,
+                    name text,
+                    last_modified integer,
+                    container_type text
+                );
+                CREATE UNIQUE INDEX idx_containers_id on containers (id);
+            """)
+        except db.OperationalError as opError:
+            # Got a bug report where even though os.path.exists said there's
+            # nothing here, apparently a database already existed?
+            caught = False
+            for arg in opError.args:
+                if "table containers already exists" in arg:
+                    # I only wanna catch this particular error since in theory we should be able to just... use it?
+                    Logger.warning("Attempted to create an already existing database table, proceeding...")
+                    caught = True
+                    pass
+            if not caught:
+                raise
 
         for handler in self._database_handlers.values():
             handler.setupTable(cursor)
