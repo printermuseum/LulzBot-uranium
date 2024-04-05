@@ -123,8 +123,8 @@ fragment41core =
     }
 
 [defaults]
-u_ambientColor = [0.3, 0.3, 0.3, 1.0]
-u_diffuseColor = [1.0, 1.0, 1.0, 1.0]
+u_ambientColor = [0.0, 0.0, 0.0, 1.0]
+u_diffuseColor = [0.3, 0.3, 0.3, 1.0]
 u_opacity = 0.5
 u_texture = 0
 
