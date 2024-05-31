@@ -171,6 +171,7 @@ class Application:
         # after the __init__() has been called.
         Resources.ApplicationIdentifier = self._app_name
         Resources.ApplicationVersion = self._version
+        Resources.ApplicationBuildType = self._build_type
 
         app_root = os.path.abspath(os.path.join(os.path.dirname(sys.executable)))
         Resources.addSearchPath(os.path.join(app_root, "share", "uranium", "resources"))
