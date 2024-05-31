@@ -62,6 +62,7 @@ class Resources:
 
     ApplicationIdentifier = "UM"
     ApplicationVersion = "unknown"
+    ApplicationBuildType = ""
 
     __bundled_resources_path = None #type: Optional[str]
 
@@ -464,6 +465,8 @@ class Resources:
         # use nested structure: <app-name>/<version>/...
         if cls.ApplicationVersion == "main" or cls.ApplicationVersion == "unknown":
             storage_dir_name = os.path.join(cls.ApplicationIdentifier, cls.ApplicationVersion)
+        elif cls.ApplicationBuildType != "":
+            storage_dir_name = os.path.join(cls.ApplicationIdentifier, cls.ApplicationBuildType)
         else:
             version = Version(cls.ApplicationVersion)
             storage_dir_name = os.path.join(cls.ApplicationIdentifier, "%s.%s" % (version.getMajor(), version.getMinor()))
