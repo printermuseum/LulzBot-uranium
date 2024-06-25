@@ -212,6 +212,7 @@ class DefinitionContainer(QObject, DefinitionContainerInterface, PluginObject):
                             with open(path, encoding = "utf-8") as f:
                                 value = f.read()
                         except FileNotFoundError:
+                            Logger.log('w', "File \"%s.gcode\" not found.", value_from_file)
                             return None
             return value
         except AttributeError:
